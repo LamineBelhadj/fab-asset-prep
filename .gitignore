@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+
+# Blender backups and test output
+*.blend1
+*.blend2
+*.fbm/
+
+# Never commit models, zips or renders from real projects
+*.fbx
+*.glb
+*.gltf
+*.blend
+*.zip
+*.png
+*.jpg
+
+# The packaged skill goes in a GitHub Release, not the repo
+*.skill
+
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store
