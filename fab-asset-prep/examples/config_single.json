@@ -1,0 +1,11 @@
+{
+  "sources": ["C:/Users/Public/FabWork/Abandoned_Camp.blend"],
+  "output_root": "C:/Users/Public/FabWork/out",
+  "layout": "single",
+  "folder_name": "Abandoned_Camp",
+  "flip_exposed_inward_faces": false,
+  "remove_floating": {"max_verts": 40, "min_gap": 0.05, "delete": false},
+  "assets": [
+    {"match": "tripo_", "name": "Abandoned_Camp", "rot_z": 0, "scale": 6.0}
+  ]
+}
