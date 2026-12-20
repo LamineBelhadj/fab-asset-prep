@@ -36,7 +36,7 @@ Write a small JSON config and run `scripts/prepare_assets.py` (see the docstring
   contain intended loose bits (debris, leaves, chain links). Highlight-render the candidates, then set `"delete": true`
   (a test on a 5-house pack flagged 30+ pieces on a ruin where only 1–2 were real junk)
 - optionally flips **exposed inward-facing faces** (they look fine in Blender but become holes in Unreal/Unity) while preserving custom normals
-- renames to `SM_<Name>` / `M_<Name>` / `T_<Name>_BaseColor.jpg` (pack) or `<Name>` style (single), UV map → `UVMap`, removes dangling Normal Map nodes, purges orphans
+- renames to `SM_<Name>` / `M_<Name>` / `T_<Name>_BaseColor.<ext>` (pack; the extension follows the real image format) or `<Name>` style (single), UV map → `UVMap`, removes dangling Normal Map nodes, purges orphans
 - writes textures out of the FBX, uses relative paths, clears stale path buffers and File Browser dirs
 - saves the .blend and exports FBX (textures embedded, `path_mode='COPY'`) and GLB, singles at origin + pack file
 

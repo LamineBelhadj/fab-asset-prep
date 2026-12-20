@@ -25,8 +25,9 @@ config.json
 "match" = substring of the imported object name (or of the source file name for single-object files).
 rot_z rotates so the front faces -Y; scale makes it real-world size (Tripo models are ~1 unit).
 
-Pack naming:   object/mesh SM_<name>, material M_<name>, texture T_<name>_BaseColor.jpg, pack files <pack_name>.fbx/.glb
-Single naming: object/mesh <name>,     material M_<name>, texture <name>_BaseColor.jpg
+Pack naming:   object/mesh SM_<name>, material M_<name>, texture T_<name>_BaseColor.<ext>, pack files <pack_name>.fbx/.glb
+Single naming: object/mesh <name>,     material M_<name>, texture <name>_BaseColor.<ext>
+<ext> follows the texture's real format (.jpg for JPEG data, .png for PNG, ...).
 Prints PREPARE{json} with per-asset stats (dims, tris, floating pieces removed, faces flipped).
 """
 import bpy, bmesh, sys, os, json, math, shutil
@@ -131,6 +132,15 @@ def flip_faces(me, idx):
            for p in me.polygons for li in p.loop_indices]
     me.normals_split_custom_set(new); me.update()
 
+def image_ext(im):
+    """File extension matching the image's real data (a PNG must not be saved as .jpg)."""
+    if im.packed_file:
+        head = bytes(im.packed_file.data[:8])
+        if head.startswith(b"\x89PNG"): return ".png"
+        if head.startswith(b"\xff\xd8"): return ".jpg"
+    ext = os.path.splitext(bpy.path.abspath(im.filepath))[1].lower()
+    return {".jpeg": ".jpg"}.get(ext, ext) if ext in (".jpg", ".jpeg", ".png", ".tga", ".tif", ".tiff", ".webp", ".exr", ".bmp") else ".png"
+
 def clear_file_browser():
     for scr in bpy.data.screens:
         for area in scr.areas:
@@ -190,8 +200,9 @@ for o, a in objs:
             if n.type != 'TEX_IMAGE' or not n.image: continue
             sock = [l.to_socket.name for l in nt.links if l.from_node == n]
             kind = "BaseColor" if "Base Color" in sock else (sock[0].replace(" ", "") if sock else "Unused")
-            fname = (f"T_{name}_{kind}.jpg" if layout == "pack" else f"{name}_{kind}.jpg")
-            im = n.image; im.name = fname
+            im = n.image; ext = image_ext(im)
+            fname = (f"T_{name}_{kind}{ext}" if layout == "pack" else f"{name}_{kind}{ext}")
+            im.name = fname
             p0 = os.path.join(tex_dirs[0], fname)
             if im.packed_file:
                 open(p0, "wb").write(im.packed_file.data); im.unpack(method='REMOVE')
