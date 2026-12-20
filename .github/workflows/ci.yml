@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install ruff
+      - run: ruff check .
+
+  scripts:
+    name: Plain-Python tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install pytest pillow
+      - run: pytest -q   # Blender pipeline tests are skipped here (no bpy)
+
+  blender:
+    name: Blender pipeline tests (bpy 5.2 LTS)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: System libraries for headless rendering
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libegl-mesa0 libgl1 libxi6 libxkbcommon0 libsm6
+      - run: pip install "bpy==5.2.6" pytest pillow
+      - run: pytest -q -rs

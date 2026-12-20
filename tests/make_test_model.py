@@ -21,11 +21,14 @@ bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); 
 bpy.ops.object.mode_set(mode='OBJECT')
 ext = {"PNG": ".png", "JPEG": ".jpg", "JPG": ".jpg"}[fmt]
 img = bpy.data.images.new("tripo_texture", 64, 64); img.generated_color = (0.8, 0.3, 0.2, 1)
-img.filepath_raw = os.path.join(out, "tripo_texture" + ext); img.file_format = "JPEG" if ext == ".jpg" else "PNG"; img.save()
+path = os.path.join(out, "tripo_texture" + ext)
+sc = bpy.context.scene; sc.render.image_settings.file_format = "JPEG" if ext == ".jpg" else "PNG"
+img.save_render(path, scene=sc)                 # writes in the scene's format (Image.save keeps PNG)
+img.source = 'FILE'; img.filepath = path; img.reload()
 m = bpy.data.materials.new("tripo_material"); m.use_nodes = True
 t = m.node_tree.nodes.new("ShaderNodeTexImage"); t.image = img
 m.node_tree.links.new(t.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
 o.data.materials.append(m)
 bpy.ops.export_scene.fbx(filepath=os.path.join(out, "src.fbx"), path_mode='COPY', embed_textures=True)
-os.remove(img.filepath_raw)            # only the copy embedded in the FBX remains
+os.remove(path)            # only the copy embedded in the FBX remains
 print("MODEL_OK")

@@ -25,8 +25,9 @@ Plus a guide to targeted fixes: stray spikes, inside-out faces, mirroring a brok
 
 ## Requirements
 - Claude (Claude Code or the Claude app with skills enabled)
-- [Blender](https://www.blender.org/) 4.x / 5.x (tested with 5.2)
+- [Blender](https://www.blender.org/) 4.x / 5.x (tested with 5.2 LTS; the automated tests run on 5.2)
 - Python 3 with [Pillow](https://pypi.org/project/pillow/) (for the UV sheet)
+- Windows, macOS or Linux
 
 ## Install
 **Claude app:** download `fab-asset-prep.skill` from the releases and open it / click **Save skill**.
@@ -47,17 +48,21 @@ blender -b --factory-startup --python scripts/inspect_model.py -- model.fbx out/
 blender -b --factory-startup --python scripts/prepare_assets.py -- config.json
 python scripts/make_zips.py single <root> <Folder> <zip_out_dir>
 python scripts/make_zips.py pack <pack_folder> <zip_out_dir>
-python scripts/verify_package.py <zip_dir> <reference.json> --blender "<path to blender>"
+python scripts/verify_package.py <zip_dir> <reference.json> [--blender "<path to blender>"] [--forbid "tripo|<username>"]
+python scripts/verify_package.py <zip_dir> <reference.json> --no-blender   # zip + trace checks only
 blender -b --factory-startup --python scripts/render_references.py -- file.blend out/ [--pack]
 python scripts/uv_sheet.py out/
 ```
 
-See the docstring at the top of `prepare_assets.py` for the config format.
+See `fab-asset-prep/examples/` for ready-to-edit configs and the docstring at the top of `prepare_assets.py` for every field.
+
+`verify_package.py` finds Blender from `--blender`, then the `BLENDER` environment variable, then `blender` on `PATH`, then the usual install folders.
 
 ## Structure
 ```
 fab-asset-prep/
 ├── SKILL.md                 # workflow Claude follows
+├── examples/                # config_single.json, config_pack.json
 ├── references/
 │   ├── fixes.md             # targeted mesh/texture fixes and pitfalls
 │   └── listing.md           # images, prompts, description template, tags, Fab form, pricing
@@ -71,7 +76,21 @@ fab-asset-prep/
     └── uv_sheet.py
 ```
 
+## Development and tests
+```bash
+pip install pytest pillow ruff
+pytest            # plain-Python tests (zips, trace scan, UV sheet)
+pip install "bpy==5.2.6"   # Blender as a Python module (Python 3.13)
+pytest            # now also runs the full pipeline on a generated test model
+ruff check .
+```
+The Blender tests build a small fake "AI" model, run `prepare_assets.py` → `make_zips.py` → `verify_package.py`
+and check scale, floating-piece detection, texture format, the fresh-unzip verification and the trace scan.
+GitHub Actions runs the plain tests on Windows, macOS and Linux and the Blender tests on Linux.
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Limitations
 - Built for static, single-texture (Base Color) AI meshes — no rigging, LODs or PBR baking.
-- Windows paths are used in examples (`C:\Users\Public\…` as the neutral export folder); adjust on macOS/Linux.
+- Examples use Windows paths (`C:\Users\Public\…` as the neutral export folder); on macOS/Linux use a folder without your user name in its path, e.g. `/Users/Shared/FabWork`.
+- FBX files store the absolute export path. The trace scan in `verify_package.py` catches it if you pass your user name in `--forbid`, but it cannot remove it — export from a neutral folder.
 - Price guidance is a starting point, not based on Fab sales data.

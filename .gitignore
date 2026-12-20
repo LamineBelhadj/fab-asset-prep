@@ -23,3 +23,7 @@ __pycache__/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/

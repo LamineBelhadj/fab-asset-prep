@@ -1,0 +1,12 @@
+{
+  "sources": ["C:/Users/Public/FabWork/houses.blend"],
+  "output_root": "C:/Users/Public/FabWork/out",
+  "layout": "pack",
+  "pack_name": "Old_Houses_Pack",
+  "flip_exposed_inward_faces": true,
+  "remove_floating": {"max_verts": 40, "min_gap": 0.05, "delete": false},
+  "assets": [
+    {"match": "tripo_4dbe519f", "name": "OldHouse_Bakery", "rot_z": 0, "scale": 12.0},
+    {"match": "aa77c48b", "name": "OldHouse_Chapel", "rot_z": -90, "scale": 13.0}
+  ]
+}
