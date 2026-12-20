@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 — 2026-12-20
 ### Fixed
 - `prepare_assets.py`: texture files get the extension of their real format — PNG textures were saved with a `.jpg` name.
 - `verify_package.py`: no more traceback when Blender is not at the default Windows path; clear message instead.
